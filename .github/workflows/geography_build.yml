@@ -55,7 +55,7 @@ jobs:
           if [[ "$MODE" == rebuild ]]; then [[ "$EPISODE" =~ ^[a-z0-9][a-z0-9-]{0,60}$ ]] || exit 1; fi
       - name: Install media tools
         run: |
-          sudo apt-get update -qq
+          sudo apt-get update -qq || echo "::warning::apt-get update loi mot phan (vd. kho Microsoft 403 ngay 14/12), van cai tu kho Ubuntu"
           sudo apt-get install -y -qq ffmpeg libegl1 libgles2 libgbm1 libasound2t64
           pip install -r requirements.txt numpy faster-whisper
       - name: Install custom voice and caption alignment
