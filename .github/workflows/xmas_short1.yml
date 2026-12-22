@@ -1,0 +1,52 @@
+name: One-off - Dang Short Giang sinh "Not kings" (EN)
+
+# Chay 1 lan khi day nhanh xmas-short1-upload. Dang short1-en.mp4 len kenh YouTube EN
+# bang bot.youtube.upload (cung token va kiem tra dung kenh nhu bot). Xong thi xoa nhanh.
+on:
+  push:
+    branches: [xmas-short1-upload]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xmas-short1-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: upload
+      - uses: actions/checkout@v4
+        with:
+          repository: phatnh91/dailybreadwithgod
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: bot
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cai thu vien
+        run: pip install -r bot/requirements.txt
+      - name: Dang len YouTube
+        working-directory: bot
+        env:
+          CHANNEL: en
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from bot import youtube
+          desc = ("The Bible never says the wise men were kings, or that there were three.\n\n"
+                  "Watch the full story: Who Were the Wise Men? The Bible Never Called Them Kings\n"
+                  "https://www.youtube.com/watch?v=f60jpIRFKDE\n\n"
+                  "#Christmas #WiseMen #Bible")
+          meta = {"script": {"title": "The Bible Never Called Them Kings"}, "description": desc}
+          vid, status = youtube.upload(Path("../upload/short1-en.mp4"), meta)
+          print("VIDEO_ID", vid, status)
+          PY
